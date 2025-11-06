@@ -1,0 +1,92 @@
+{
+  "VODA": [
+    { "naziv": "Romer quelle", "cena": 180 },
+    { "naziv": "GAZIRANA FLAŠICA 0,33", "cena": 140 },
+    { "naziv": "KISELA 0,1", "cena": 20 },
+    { "naziv": "KISELA 0,2", "cena": 30 },
+    { "naziv": "ROSA", "cena": 140 }
+  ],
+  "ENERGETSKI NAPICI": [
+    { "naziv": "RED BULL 0,25", "cena": 280 },
+    { "naziv": "GUARANA 0,25", "cena": 180 },
+    { "naziv": "ULTRA 0,25", "cena": 180 }
+  ],
+  "VINO": [
+    { "naziv": "BELO 0,2", "cena": 200 },
+    { "naziv": "CRNO 0,2", "cena": 200 },
+    { "naziv": "ROSE 0,2", "cena": 200 },
+    { "naziv": "SOMERSBY 0,33", "cena": 220 }
+  ],
+  "PIVO": [
+    { "naziv": "ZAJEČARSKO 0.5", "cena": 150 },
+    { "naziv": "CRNO ZAJEČARSKO 0.5", "cena": 200 },
+    { "naziv": "Lasko", "cena": 180 },
+    { "naziv": "LAV PREMIUM", "cena": 170 },
+    { "naziv": "NIKŠIĆKO 0,5", "cena": 150 },
+    { "naziv": "HEINEKEN 0,4", "cena": 220 },
+    { "naziv": "HEINEKEN 0,25", "cena": 300 },
+    { "naziv": "ZAJEČARSKO 0,33", "cena": 200 },
+    { "naziv": "BIRRA MORETTI 0,4", "cena": 200 },
+    { "naziv": "TUBORG 0,5", "cena": 180 },
+    { "naziv": "KRONENBOURG BLANC 0,33", "cena": 250 }
+  ],
+  "ALKOHOLNI NAPICI": [
+    { "naziv": "JIM BEAM 0,03", "cena": 250 },
+    { "naziv": "JAMESON 0,03", "cena": 250 },
+    { "naziv": "VINJAK 0,03", "cena": 120 },
+    { "naziv": "VINJAK 0,05", "cena": 170 },
+    { "naziv": "VINJAK <5> 0,03", "cena": 170 },
+    { "naziv": "TEKILA 0,03", "cena": 220 },
+    { "naziv": "VODKA 0,03", "cena": 90 },
+    { "naziv": "VODKA 0,05", "cena": 150 },
+    { "naziv": "STOMAKLIJA 0,03", "cena": 120 },
+    { "naziv": "STOMAKLIJA 0,05", "cena": 170 },
+    { "naziv": "LOZA 13.JULI 0,03", "cena": 170 },
+    { "naziv": "VILJAMOVKA 0,03", "cena": 190 },
+    { "naziv": "DOMAĆA 0,03", "cena": 100 },
+    { "naziv": "DOMAĆA 0,05", "cena": 170 },
+    { "naziv": "GORKI LIST 0,03", "cena": 150 },
+    { "naziv": "DŽIN 0,03", "cena": 150 },
+    { "naziv": "VERMUT 0,1", "cena": 150 },
+    { "naziv": "STOCK 0,03", "cena": 150 },
+    { "naziv": "RUM 0,03", "cena": 100 },
+    { "naziv": "JAGERMEISTER 0,03", "cena": 220 },
+    { "naziv": "JOHNNIE WALKER 0,03", "cena": 200 },
+    { "naziv": "KAJSIJA RAKIJA 0,03", "cena": 1400 },
+    { "naziv": "DUNJA RAKIJA 0,03", "cena": 140 }
+  ],
+  "KAFE I TOPLI NAPICI": [
+    { "naziv": "ESPRESSO", "cena": 150 },
+    { "naziv": "ESPRESSO SA MLEKOM", "cena": 170 },
+    { "naziv": "CAPPUCCINO", "cena": 180 },
+    { "naziv": "DOMAĆA KAFA", "cena": 120 },
+    { "naziv": "KAFA SA MLEKOM", "cena": 130 },
+    { "naziv": "NESCAFE", "cena": 150 },
+    { "naziv": "3u1,2u1", "cena": 100 },
+    { "naziv": "ČAJ", "cena": 120 },
+    { "naziv": "TOPLA ČOKOLADA", "cena": 150 }
+  ],
+  "SOKOVI": [
+    { "naziv": "CEDEVITA NARANDŽA 0,25", "cena": 150 },
+    { "naziv": "CEDEVITA CRVENA NARANDŽA 0,25", "cena": 150 },
+    { "naziv": "CEDEVITA LIMUN 0,25", "cena": 150 },
+    { "naziv": "CEDEVITA LIMETA 0,25", "cena": 150 },
+    { "naziv": "CEDEVITA ZOVA-LIMUN 0,25", "cena": 150 },
+    { "naziv": "CEDEVITA ANANAS-MANGO 0,25", "cena": 150 },
+    { "naziv": "BRAVO VIŠNJA 0,25", "cena": 180 },
+    { "naziv": "BRAVO BOROVNICA 0,25", "cena": 180 },
+    { "naziv": "COCKTA 0,275", "cena": 180 },
+    { "naziv": "COCKTA FREE 0,275", "cena": 180 },
+    { "naziv": "COCA COLA 0,33", "cena": 180 },
+    { "naziv": "FANTA 0,33", "cena": 180 },
+    { "naziv": "SPRITE 0,33", "cena": 180 },
+    { "naziv": "BITTER 0,33", "cena": 180 },
+    { "naziv": "TONIC 0,33", "cena": 180 },
+    { "naziv": "LIMUNADA", "cena": 190 },
+    { "naziv": "NEXT JUICE 0,2", "cena": 190 },
+    { "naziv": "NEXT JABUKA 0.2", "cena": 190 },
+    { "naziv": "NEXT ŠUMSKO VOĆE 0,2", "cena": 190 },
+    { "naziv": "NEXT JAGODA 0,2", "cena": 190 },
+    { "naziv": "NEXT BRESKVA 0.2", "cena": 190 }
+  ]
+}
