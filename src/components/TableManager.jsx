@@ -38,12 +38,6 @@ export function TableManager({
         <h2 className="text-lg md:text-xl font-semibold">Stolovi</h2>
         <div className="flex gap-2 w-full sm:w-auto">
           <button
-            onClick={onToggleMenu}
-            className="bg-purple-600 text-white px-3 py-2 rounded text-sm hover:bg-purple-700 flex-1 sm:flex-none"
-          >
-            {showMenu ? "📋 Sakrij Meni" : "📋 Prikaži Meni"}
-          </button>
-          <button
             onClick={onOpenMenuManager}
             className="bg-orange-600 text-white px-3 py-2 rounded text-sm hover:bg-orange-700 flex-1 sm:flex-none"
           >

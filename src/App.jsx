@@ -1,4 +1,4 @@
-// App.jsx - Fully Responsive Version
+// App.jsx - Fully Responsive Version with Mobile/Desktop Fix
 import React, { useState, useEffect } from "react";
 import { TableManager } from "./components/TableManager";
 import { TableModal } from "./components/TableModal";
@@ -162,8 +162,18 @@ export default function App() {
 
   const otvoriModal = (sto) => {
     setSelektovanSto(sto);
-    setModalOpen(true);
+    // Auto-open modal on mobile, manual open on desktop
+    if (window.innerWidth < 1280) {
+      setModalOpen(true);
+    }
   };
+
+  // Auto-open modal on mobile when table is selected
+  useEffect(() => {
+    if (selektovanSto && window.innerWidth < 1280) {
+      setModalOpen(true);
+    }
+  }, [selektovanSto]);
 
   if (isLoading) {
     return (
@@ -405,192 +415,197 @@ export default function App() {
             </div>
           </div>
 
-          {/* Main Content Area */}
+          {/* Main Content Area - Desktop View */}
           <div className={`xl:col-span-2 ${activeView !== "tables" ? "hidden xl:block" : ""}`}>
             {selektovanSto ? (
-              <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 h-full">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 sm:mb-6">
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-1">{selektovanSto}</h2>
-                    <p className="text-slate-500 text-sm">Aktivni račun</p>
-                  </div>
-                  <button
-                    onClick={() => otvoriModal(selektovanSto)}
-                    className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm w-full sm:w-auto"
-                  >
-                    📊 Detaljan pregled
-                  </button>
-                </div>
-
-                {/* Quick Add Form - Responsive */}
-                <div className="bg-slate-50 rounded-lg sm:rounded-xl p-3 sm:p-4 mb-4 sm:mb-6">
-                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-3">
-                    <input
-                      type="text"
-                      placeholder="Naziv artikla..."
-                      className="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      id="artiklInput"
-                    />
-                    <input
-                      type="number"
-                      placeholder="Cena (RSD)"
-                      className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      id="cenaInput"
-                    />
+              <>
+                {/* Desktop View - Show detailed table view */}
+                <div className="hidden xl:block bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 h-full">
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 sm:mb-6">
+                    <div>
+                      <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-1">{selektovanSto}</h2>
+                      <p className="text-slate-500 text-sm">Aktivni račun</p>
+                    </div>
                     <button
-                      onClick={() => {
-                        const artiklInput = document.getElementById('artiklInput');
-                        const cenaInput = document.getElementById('cenaInput');
-                        if (artiklInput && artiklInput.value) {
-                          dodajArtikl(artiklInput.value, cenaInput?.value || "0", "1");
-                          artiklInput.value = '';
-                          if (cenaInput) cenaInput.value = '';
-                        }
-                      }}
-                      className="bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm py-2"
+                      onClick={() => setModalOpen(true)}
+                      className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm w-full sm:w-auto"
                     >
-                      ➕ Dodaj
+                      📊 Detaljan pregled
                     </button>
                   </div>
-                </div>
 
-                {/* Items List - Responsive */}
-                <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-96 overflow-y-auto">
-                  {(racuni[selektovanSto]?.artikli || []).map((a, i) => (
-                    <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3 bg-white border border-slate-200 rounded-lg sm:rounded-xl hover:bg-slate-50 transition-colors">
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-slate-800 truncate">{a.naziv}</p>
-                        <p className="text-xs sm:text-sm text-slate-500">{a.cena} RSD po komadu</p>
-                      </div>
-                      <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 w-full sm:w-auto">
-                        <div className="flex items-center space-x-1 sm:space-x-2 bg-slate-100 rounded-lg p-1">
-                          <button
-                            onClick={() => {
-                              const noviArtikli = [...racuni[selektovanSto].artikli];
-                              if (noviArtikli[i].kolicina > 1) {
-                                noviArtikli[i].kolicina -= 1;
+                  {/* Quick Add Form - Responsive */}
+                  <div className="bg-slate-50 rounded-lg sm:rounded-xl p-3 sm:p-4 mb-4 sm:mb-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-3">
+                      <input
+                        type="text"
+                        placeholder="Naziv artikla..."
+                        className="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        id="artiklInput"
+                      />
+                      <input
+                        type="number"
+                        placeholder="Cena (RSD)"
+                        className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        id="cenaInput"
+                      />
+                      <button
+                        onClick={() => {
+                          const artiklInput = document.getElementById('artiklInput');
+                          const cenaInput = document.getElementById('cenaInput');
+                          if (artiklInput && artiklInput.value) {
+                            dodajArtikl(artiklInput.value, cenaInput?.value || "0", "1");
+                            artiklInput.value = '';
+                            if (cenaInput) cenaInput.value = '';
+                          }
+                        }}
+                        className="bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm py-2"
+                      >
+                        ➕ Dodaj
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Items List - Responsive */}
+                  <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-96 overflow-y-auto">
+                    {(racuni[selektovanSto]?.artikli || []).map((a, i) => (
+                      <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3 bg-white border border-slate-200 rounded-lg sm:rounded-xl hover:bg-slate-50 transition-colors">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-slate-800 truncate">{a.naziv}</p>
+                          <p className="text-xs sm:text-sm text-slate-500">{a.cena} RSD po komadu</p>
+                        </div>
+                        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 w-full sm:w-auto">
+                          <div className="flex items-center space-x-1 sm:space-x-2 bg-slate-100 rounded-lg p-1">
+                            <button
+                              onClick={() => {
+                                const noviArtikli = [...racuni[selektovanSto].artikli];
+                                if (noviArtikli[i].kolicina > 1) {
+                                  noviArtikli[i].kolicina -= 1;
+                                  noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
+                                  setRacuni({
+                                    ...racuni,
+                                    [selektovanSto]: { artikli: noviArtikli },
+                                  });
+                                }
+                              }}
+                              className="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-200 transition-colors text-sm"
+                            >
+                              −
+                            </button>
+                            <span className="text-sm font-medium w-6 text-center">{a.kolicina || 1}</span>
+                            <button
+                              onClick={() => {
+                                const noviArtikli = [...racuni[selektovanSto].artikli];
+                                noviArtikli[i].kolicina = (noviArtikli[i].kolicina || 1) + 1;
                                 noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
                                 setRacuni({
                                   ...racuni,
                                   [selektovanSto]: { artikli: noviArtikli },
                                 });
-                              }
-                            }}
-                            className="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-200 transition-colors text-sm"
-                          >
-                            −
-                          </button>
-                          <span className="text-sm font-medium w-6 text-center">{a.kolicina || 1}</span>
+                              }}
+                              className="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-200 transition-colors text-sm"
+                            >
+                              +
+                            </button>
+                          </div>
+                          <div className="text-right min-w-20">
+                            <p className="font-bold text-slate-800 text-sm sm:text-base">{a.ukupno || a.cena} RSD</p>
+                          </div>
                           <button
                             onClick={() => {
-                              const noviArtikli = [...racuni[selektovanSto].artikli];
-                              noviArtikli[i].kolicina = (noviArtikli[i].kolicina || 1) + 1;
-                              noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
+                              const noviArtikli = racuni[selektovanSto].artikli.filter((_, index) => index !== i);
                               setRacuni({
                                 ...racuni,
                                 [selektovanSto]: { artikli: noviArtikli },
                               });
                             }}
-                            className="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-200 transition-colors text-sm"
+                            className="text-red-500 hover:text-red-700 transition-colors p-1 flex-shrink-0"
                           >
-                            +
+                            <span className="text-sm">🗑️</span>
                           </button>
                         </div>
-                        <div className="text-right min-w-20">
-                          <p className="font-bold text-slate-800 text-sm sm:text-base">{a.ukupno || a.cena} RSD</p>
-                        </div>
-                        <button
-                          onClick={() => {
-                            const noviArtikli = racuni[selektovanSto].artikli.filter((_, index) => index !== i);
-                            setRacuni({
-                              ...racuni,
-                              [selektovanSto]: { artikli: noviArtikli },
-                            });
-                          }}
-                          className="text-red-500 hover:text-red-700 transition-colors p-1 flex-shrink-0"
-                        >
-                          <span className="text-sm">🗑️</span>
-                        </button>
                       </div>
-                    </div>
-                  ))}
-                  
-                  {(racuni[selektovanSto]?.artikli || []).length === 0 && (
-                    <div className="text-center py-8">
-                      <div className="text-slate-300 text-4xl mb-2">🍽️</div>
-                      <p className="text-slate-500 text-sm sm:text-base">Nema artikala na računu</p>
-                      <p className="text-slate-400 text-xs sm:text-sm">Dodajte artikle sa menija ili ručno</p>
-                    </div>
-                  )}
-                </div>
+                    ))}
+                    
+                    {(racuni[selektovanSto]?.artikli || []).length === 0 && (
+                      <div className="text-center py-8">
+                        <div className="text-slate-300 text-4xl mb-2">🍽️</div>
+                        <p className="text-slate-500 text-sm sm:text-base">Nema artikala na računu</p>
+                        <p className="text-slate-400 text-xs sm:text-sm">Dodajte artikle sa menija ili ručno</p>
+                      </div>
+                    )}
+                  </div>
 
-                {/* Total and Actions - Responsive */}
-                <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-slate-200">
-                  <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-                    <div className="text-center sm:text-left">
-                      <p className="text-slate-500 text-sm">Ukupno za naplatu</p>
-                      <p className="text-xl sm:text-2xl font-bold text-green-600">
-                        {(racuni[selektovanSto]?.artikli || []).reduce((s, a) => s + (a.ukupno || a.cena), 0)} RSD
-                      </p>
+                  {/* Total and Actions - Responsive */}
+                  <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-slate-200">
+                    <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                      <div className="text-center sm:text-left">
+                        <p className="text-slate-500 text-sm">Ukupno za naplatu</p>
+                        <p className="text-xl sm:text-2xl font-bold text-green-600">
+                          {(racuni[selektovanSto]?.artikli || []).reduce((s, a) => s + (a.ukupno || a.cena), 0)} RSD
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => naplatiSto(selektovanSto)}
+                        className="bg-green-500 text-white px-4 sm:px-6 py-3 rounded-lg hover:bg-green-600 transition-colors font-medium text-sm w-full sm:w-auto"
+                      >
+                        💳 Naplati sto
+                      </button>
                     </div>
-                    <button
-                      onClick={() => naplatiSto(selektovanSto)}
-                      className="bg-green-500 text-white px-4 sm:px-6 py-3 rounded-lg hover:bg-green-600 transition-colors font-medium text-sm w-full sm:w-auto"
-                    >
-                      💳 Naplati sto
-                    </button>
                   </div>
                 </div>
-              </div>
+
+                {/* Mobile View - Show placeholder when modal is not open */}
+                
+              </>
             ) : (
-              <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-12 h-full flex items-center justify-center">
-                <div className="text-center">
-                  <div className="text-slate-300 text-4xl sm:text-6xl mb-3 sm:mb-4">🪑</div>
-                  <h3 className="text-base sm:text-lg font-medium text-slate-700 mb-2">Izaberite sto</h3>
-                  <p className="text-slate-500 text-sm">Selektujte sto sa liste da biste videli račun</p>
-                </div>
-              </div>
+              <div className="hidden xl:flex bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-12 h-full items-center justify-center">
+  <div className="text-center">
+    <div className="text-slate-300 text-4xl sm:text-6xl mb-3 sm:mb-4">🪑</div>
+    <h3 className="text-base sm:text-lg font-medium text-slate-700 mb-2">Izaberite sto</h3>
+    <p className="text-slate-500 text-sm">Selektujte sto sa liste da biste videli račun</p>
+  </div>
+</div>
             )}
           </div>
 
           {/* Right Sidebar - Menu or Revenue */}
-{/* Right Sidebar - Menu or Revenue */}
-<div className={`xl:col-span-1 ${activeView !== "menu" ? "hidden xl:block" : "xl:col-span-4"}`}>
-  {activeView === "tables" ? (
-    <Revenue
-      dnevnaZarada={dnevnaZarada}
-      onClearAll={obrisiSve}
-    />
-  ) : (
-    <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
-      {Object.keys(meni).length > 0 ? (
-        <Menu
-          onAddItem={dodajArtiklIzMenija}
-          meni={meni}
-        />
-      ) : (
-        <div className="text-center py-6 sm:py-8">
-          <div className="text-slate-300 text-3xl sm:text-4xl mb-2">📋</div>
-          <p className="text-slate-700 text-sm sm:text-base mb-2">Meni nije učitan</p>
-          <button
-            onClick={resetMenuToDefault}
-            className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors text-sm w-full sm:w-auto"
-          >
-            Učitaj podrazumevani meni
-          </button>
-        </div>
-      )}
-    </div>
-  )}
-</div>
+          <div className={`xl:col-span-1 ${activeView !== "menu" ? "hidden xl:block" : "xl:col-span-4"}`}>
+            {activeView === "tables" ? (
+              <Revenue
+                dnevnaZarada={dnevnaZarada}
+                onClearAll={obrisiSve}
+              />
+            ) : (
+              <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+                {Object.keys(meni).length > 0 ? (
+                  <Menu
+                    onAddItem={dodajArtiklIzMenija}
+                    meni={meni}
+                  />
+                ) : (
+                  <div className="text-center py-6 sm:py-8">
+                    <div className="text-slate-300 text-3xl sm:text-4xl mb-2">📋</div>
+                    <p className="text-slate-700 text-sm sm:text-base mb-2">Meni nije učitan</p>
+                    <button
+                      onClick={resetMenuToDefault}
+                      className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors text-sm w-full sm:w-auto"
+                    >
+                      Učitaj podrazumevani meni
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
 
-{/* Mobile Revenue - Always visible on mobile when in tables view */}
-<div className={`xl:hidden ${activeView === "tables" ? "block mt-4" : "hidden"}`}>
-  <Revenue
-    dnevnaZarada={dnevnaZarada}
-    onClearAll={obrisiSve}
-  />
-</div>
+          {/* Mobile Revenue - Always visible on mobile when in tables view */}
+          <div className={`xl:hidden ${activeView === "tables" ? "block mt-4" : "hidden"}`}>
+            <Revenue
+              dnevnaZarada={dnevnaZarada}
+              onClearAll={obrisiSve}
+            />
+          </div>
         </div>
       </main>
 
