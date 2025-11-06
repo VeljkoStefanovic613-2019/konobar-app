@@ -1,3 +1,4 @@
+// App.jsx - Fully Responsive Version
 import React, { useState, useEffect } from "react";
 import { TableManager } from "./components/TableManager";
 import { TableModal } from "./components/TableModal";
@@ -17,39 +18,18 @@ export default function App() {
   const [prikaziMeni, setPrikaziMeni] = useState(false);
   const [prikaziMenuManager, setPrikaziMenuManager] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeView, setActiveView] = useState("tables");
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Load menu data on component mount
   useEffect(() => {
-    console.log("Initial menu data:", menuData);
-    console.log("Stored menu in localStorage:", localStorage.getItem("meni"));
-    
     const storedMeni = localStorage.getItem("meni");
-    
     if (!storedMeni || storedMeni === "{}" || storedMeni === "null") {
-      console.log("Loading default menu from menu.json");
       setMeni(menuData);
-    } else {
-      console.log("Loading menu from localStorage");
-      try {
-        const parsedMeni = JSON.parse(storedMeni);
-        if (Object.keys(parsedMeni).length === 0) {
-          setMeni(menuData);
-        }
-      } catch (error) {
-        console.error("Error parsing stored menu:", error);
-        setMeni(menuData);
-      }
     }
     setIsLoading(false);
   }, []);
 
-  // Debug: log when menu changes
-  useEffect(() => {
-    console.log("Current menu state:", meni);
-    console.log("Menu categories:", Object.keys(meni).length);
-  }, [meni]);
-
-  // Handle adding items from menu
   const dodajArtiklIzMenija = (artikalIzMenija, quantity = 1) => {
     const targetSto = selektovanSto;
     if (!targetSto) {
@@ -64,7 +44,6 @@ export default function App() {
     );
 
     if (postojecArtikalIndex !== -1) {
-      // Update existing item quantity
       const noviArtikli = [...trenutniArtikli];
       noviArtikli[postojecArtikalIndex].kolicina = 
         (noviArtikli[postojecArtikalIndex].kolicina || 1) + kolicina;
@@ -76,7 +55,6 @@ export default function App() {
         [targetSto]: { artikli: noviArtikli } 
       });
     } else {
-      // Add new item
       const noviArtikal = {
         naziv: artikalIzMenija.naziv,
         cena: artikalIzMenija.cena,
@@ -95,12 +73,10 @@ export default function App() {
     }
   };
 
-  // Handle manual item addition with search and quantity
   const dodajArtikl = (artikl, cena, quantity = 1) => {
     const targetSto = selektovanSto;
     if (!targetSto || !artikl) return;
     
-    // Search for the item in menu
     let foundItem = null;
     Object.values(meni).forEach(kategorija => {
       kategorija.forEach(item => {
@@ -113,14 +89,12 @@ export default function App() {
     const cenaNumber = foundItem ? foundItem.cena : parseFloat(cena) || 0;
     const kolicina = parseInt(quantity) || 1;
 
-    // If item exists in current bill, update quantity
     const trenutniArtikli = racuni[targetSto]?.artikli || [];
     const postojecArtikalIndex = trenutniArtikli.findIndex(
       a => a.naziv.toLowerCase() === artikl.toLowerCase()
     );
 
     if (postojecArtikalIndex !== -1) {
-      // Update existing item quantity
       const noviArtikli = [...trenutniArtikli];
       noviArtikli[postojecArtikalIndex].kolicina = 
         (noviArtikli[postojecArtikalIndex].kolicina || 1) + kolicina;
@@ -132,7 +106,6 @@ export default function App() {
         [targetSto]: { artikli: noviArtikli } 
       });
     } else {
-      // Add new item
       const noviArtikal = {
         naziv: artikl,
         cena: cenaNumber,
@@ -151,7 +124,6 @@ export default function App() {
     }
   };
 
-  // Handle bill payment
   const naplatiSto = (sto) => {
     const iznos = (racuni[sto]?.artikli || []).reduce((s, a) => s + (a.ukupno || a.cena), 0);
     setDnevnaZarada((prev) => prev + iznos);
@@ -162,7 +134,6 @@ export default function App() {
     setModalOpen(false);
   };
 
-  // Handle table deletion
   const obrisiSto = (sto) => {
     if (window.confirm(`Obrisati ${sto}?`)) {
       setStolovi(stolovi.filter(s => s !== sto));
@@ -174,7 +145,6 @@ export default function App() {
     }
   };
 
-  // Clear all data
   const obrisiSve = () => {
     if (window.confirm("Da li sigurno želiš da obrišeš sve račune i zaradu?")) {
       setRacuni({});
@@ -184,46 +154,447 @@ export default function App() {
     }
   };
 
-  // Reset menu to default from menu.json
   const resetMenuToDefault = () => {
     if (window.confirm("Vratiti meni na podrazumevane vrednosti iz menu.json?")) {
       setMeni(menuData);
     }
   };
 
-  // Open table modal
   const otvoriModal = (sto) => {
     setSelektovanSto(sto);
     setModalOpen(true);
   };
 
-  // Show loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Učitavanje menija...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-600 font-medium">Učitavanje menija...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 font-sans">
-      <h1 className="text-2xl md:text-3xl font-bold mb-4 text-center text-blue-600">
-        💼 Konobarska Aplikacija
-      </h1>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 font-sans">
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 z-50 lg:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
 
-      {/* Debug info */}
-      <div className="text-center text-sm text-gray-500 mb-2">
-        Menu categories: {Object.keys(meni).length}
-        {Object.keys(meni).length === 0 && (
-          <span className="text-red-500 ml-2">(No menu data loaded!)</span>
-        )}
+      {/* Header - Responsive */}
+      <header className="bg-white/80 backdrop-blur-sm border-b border-slate-200 sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6">
+          <div className="flex justify-between items-center py-3 sm:py-4">
+            {/* Logo Section */}
+            <div className="flex items-center space-x-2 sm:space-x-3">
+              <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-2 rounded-xl">
+                <span className="text-white text-lg sm:text-xl">💼</span>
+              </div>
+              <div className="hidden sm:block">
+                <h1 className="text-lg sm:text-xl font-bold text-slate-800">Konobarska Aplikacija</h1>
+                <p className="text-xs text-slate-500">Moderni sistem za upravljanje restoranom</p>
+              </div>
+            </div>
+            
+            {/* Desktop Controls */}
+            <div className="hidden lg:flex items-center space-x-2">
+              <div className="bg-slate-100 rounded-lg p-1 flex">
+                <button
+                  onClick={() => setActiveView("tables")}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
+                    activeView === "tables" 
+                      ? "bg-white text-slate-800 shadow-sm" 
+                      : "text-slate-600 hover:text-slate-800"
+                  }`}
+                >
+                  🪑 Stolovi
+                </button>
+                <button
+                  onClick={() => setActiveView("menu")}
+                  className={`px-3 py-1.5 text-sm font-medium rounded-md transition-all ${
+                    activeView === "menu" 
+                      ? "bg-white text-slate-800 shadow-sm" 
+                      : "text-slate-600 hover:text-slate-800"
+                  }`}
+                >
+                  📋 Meni
+                </button>
+              </div>
+
+              <button
+                onClick={() => setPrikaziMenuManager(true)}
+                className="bg-orange-500 text-white px-3 sm:px-4 py-2 rounded-lg hover:bg-orange-600 transition-colors font-medium text-sm flex items-center space-x-2"
+              >
+                <span>🛠️</span>
+                <span className="hidden sm:inline">Upravljaj</span>
+              </button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden bg-slate-100 p-2 rounded-lg hover:bg-slate-200 transition-colors"
+            >
+              <span className="text-slate-700 text-lg">
+                {isMobileMenuOpen ? '✕' : '☰'}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu Sidebar */}
+      <div className={`
+        fixed top-0 left-0 h-full w-80 bg-white shadow-xl z-50 transform transition-transform duration-300 lg:hidden
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+      `}>
+        <div className="p-6 border-b border-slate-200">
+          <div className="flex items-center space-x-3 mb-6">
+            <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-2 rounded-xl">
+              <span className="text-white text-xl">💼</span>
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-slate-800">Konobarska Aplikacija</h1>
+              <p className="text-xs text-slate-500">Mobile Menu</p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <button
+              onClick={() => {
+                setActiveView("tables");
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left p-3 rounded-lg transition-all ${
+                activeView === "tables" 
+                  ? "bg-blue-50 text-blue-700 border border-blue-200" 
+                  : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <span className="flex items-center space-x-3">
+                <span>🪑</span>
+                <span>Pregled Stolova</span>
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveView("menu");
+                setIsMobileMenuOpen(false);
+              }}
+              className={`w-full text-left p-3 rounded-lg transition-all ${
+                activeView === "menu" 
+                  ? "bg-blue-50 text-blue-700 border border-blue-200" 
+                  : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <span className="flex items-center space-x-3">
+                <span>📋</span>
+                <span>Pregled Menija</span>
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                setPrikaziMenuManager(true);
+                setIsMobileMenuOpen(false);
+              }}
+              className="w-full text-left p-3 rounded-lg bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition-colors"
+            >
+              <span className="flex items-center space-x-3">
+                <span>🛠️</span>
+                <span>Upravljanje Menijem</span>
+              </span>
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Table Modal */}
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6">
+        {/* Stats Bar - Responsive */}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 mb-4 sm:mb-6">
+          <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs sm:text-sm text-slate-500 font-medium">Aktivni stolovi</p>
+                <p className="text-lg sm:text-2xl font-bold text-slate-800 mt-1">
+                  {Object.keys(racuni).filter(sto => racuni[sto]?.artikli?.length > 0).length}
+                </p>
+              </div>
+              <div className="bg-blue-100 p-2 sm:p-3 rounded-lg sm:rounded-xl">
+                <span className="text-blue-600 text-sm sm:text-xl">🪑</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs sm:text-sm text-slate-500 font-medium">Današnja zarada</p>
+                <p className="text-lg sm:text-2xl font-bold text-green-600 mt-1">{dnevnaZarada} RSD</p>
+              </div>
+              <div className="bg-green-100 p-2 sm:p-3 rounded-lg sm:rounded-xl">
+                <span className="text-green-600 text-sm sm:text-xl">💰</span>
+              </div>
+            </div>
+          </div>
+          
+          <div className="col-span-2 lg:col-span-1 bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs sm:text-sm text-slate-500 font-medium">Ukupno artikala</p>
+                <p className="text-lg sm:text-2xl font-bold text-slate-800 mt-1">
+                  {Object.values(racuni).reduce((total, racun) => total + (racun.artikli?.length || 0), 0)}
+                </p>
+              </div>
+              <div className="bg-purple-100 p-2 sm:p-3 rounded-lg sm:rounded-xl">
+                <span className="text-purple-600 text-sm sm:text-xl">📦</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile View Toggle */}
+        <div className="lg:hidden mb-4">
+          <div className="bg-white rounded-xl p-1 shadow-sm border border-slate-200 flex">
+            <button
+              onClick={() => setActiveView("tables")}
+              className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all text-center ${
+                activeView === "tables" 
+                  ? "bg-blue-500 text-white shadow-sm" 
+                  : "text-slate-600 hover:text-slate-800"
+              }`}
+            >
+              🪑 Stolovi
+            </button>
+            <button
+              onClick={() => setActiveView("menu")}
+              className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all text-center ${
+                activeView === "menu" 
+                  ? "bg-blue-500 text-white shadow-sm" 
+                  : "text-slate-600 hover:text-slate-800"
+              }`}
+            >
+              📋 Meni
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 sm:gap-6">
+          {/* Left Sidebar - Tables */}
+          <div className={`xl:col-span-1 ${activeView !== "tables" ? "hidden xl:block" : ""}`}>
+            <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+              <TableManager
+                stolovi={stolovi}
+                setStolovi={setStolovi}
+                racuni={racuni}
+                selektovanSto={selektovanSto}
+                setSelektovanSto={setSelektovanSto}
+                onOpenTable={otvoriModal}
+                onDeleteTable={obrisiSto}
+                showMenu={prikaziMeni}
+                onToggleMenu={() => setPrikaziMeni(!prikaziMeni)}
+                onOpenMenuManager={() => setPrikaziMenuManager(true)}
+              />
+            </div>
+          </div>
+
+          {/* Main Content Area */}
+          <div className={`xl:col-span-2 ${activeView !== "tables" ? "hidden xl:block" : ""}`}>
+            {selektovanSto ? (
+              <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 h-full">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 sm:mb-6">
+                  <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mb-1">{selektovanSto}</h2>
+                    <p className="text-slate-500 text-sm">Aktivni račun</p>
+                  </div>
+                  <button
+                    onClick={() => otvoriModal(selektovanSto)}
+                    className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm w-full sm:w-auto"
+                  >
+                    📊 Detaljan pregled
+                  </button>
+                </div>
+
+                {/* Quick Add Form - Responsive */}
+                <div className="bg-slate-50 rounded-lg sm:rounded-xl p-3 sm:p-4 mb-4 sm:mb-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 sm:gap-3">
+                    <input
+                      type="text"
+                      placeholder="Naziv artikla..."
+                      className="sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      id="artiklInput"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Cena (RSD)"
+                      className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      id="cenaInput"
+                    />
+                    <button
+                      onClick={() => {
+                        const artiklInput = document.getElementById('artiklInput');
+                        const cenaInput = document.getElementById('cenaInput');
+                        if (artiklInput && artiklInput.value) {
+                          dodajArtikl(artiklInput.value, cenaInput?.value || "0", "1");
+                          artiklInput.value = '';
+                          if (cenaInput) cenaInput.value = '';
+                        }
+                      }}
+                      className="bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors font-medium text-sm py-2"
+                    >
+                      ➕ Dodaj
+                    </button>
+                  </div>
+                </div>
+
+                {/* Items List - Responsive */}
+                <div className="space-y-2 sm:space-y-3 max-h-64 sm:max-h-96 overflow-y-auto">
+                  {(racuni[selektovanSto]?.artikli || []).map((a, i) => (
+                    <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 p-3 bg-white border border-slate-200 rounded-lg sm:rounded-xl hover:bg-slate-50 transition-colors">
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-slate-800 truncate">{a.naziv}</p>
+                        <p className="text-xs sm:text-sm text-slate-500">{a.cena} RSD po komadu</p>
+                      </div>
+                      <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-4 w-full sm:w-auto">
+                        <div className="flex items-center space-x-1 sm:space-x-2 bg-slate-100 rounded-lg p-1">
+                          <button
+                            onClick={() => {
+                              const noviArtikli = [...racuni[selektovanSto].artikli];
+                              if (noviArtikli[i].kolicina > 1) {
+                                noviArtikli[i].kolicina -= 1;
+                                noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
+                                setRacuni({
+                                  ...racuni,
+                                  [selektovanSto]: { artikli: noviArtikli },
+                                });
+                              }
+                            }}
+                            className="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-200 transition-colors text-sm"
+                          >
+                            −
+                          </button>
+                          <span className="text-sm font-medium w-6 text-center">{a.kolicina || 1}</span>
+                          <button
+                            onClick={() => {
+                              const noviArtikli = [...racuni[selektovanSto].artikli];
+                              noviArtikli[i].kolicina = (noviArtikli[i].kolicina || 1) + 1;
+                              noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
+                              setRacuni({
+                                ...racuni,
+                                [selektovanSto]: { artikli: noviArtikli },
+                              });
+                            }}
+                            className="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-200 transition-colors text-sm"
+                          >
+                            +
+                          </button>
+                        </div>
+                        <div className="text-right min-w-20">
+                          <p className="font-bold text-slate-800 text-sm sm:text-base">{a.ukupno || a.cena} RSD</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const noviArtikli = racuni[selektovanSto].artikli.filter((_, index) => index !== i);
+                            setRacuni({
+                              ...racuni,
+                              [selektovanSto]: { artikli: noviArtikli },
+                            });
+                          }}
+                          className="text-red-500 hover:text-red-700 transition-colors p-1 flex-shrink-0"
+                        >
+                          <span className="text-sm">🗑️</span>
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {(racuni[selektovanSto]?.artikli || []).length === 0 && (
+                    <div className="text-center py-8">
+                      <div className="text-slate-300 text-4xl mb-2">🍽️</div>
+                      <p className="text-slate-500 text-sm sm:text-base">Nema artikala na računu</p>
+                      <p className="text-slate-400 text-xs sm:text-sm">Dodajte artikle sa menija ili ručno</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Total and Actions - Responsive */}
+                <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-slate-200">
+                  <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+                    <div className="text-center sm:text-left">
+                      <p className="text-slate-500 text-sm">Ukupno za naplatu</p>
+                      <p className="text-xl sm:text-2xl font-bold text-green-600">
+                        {(racuni[selektovanSto]?.artikli || []).reduce((s, a) => s + (a.ukupno || a.cena), 0)} RSD
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => naplatiSto(selektovanSto)}
+                      className="bg-green-500 text-white px-4 sm:px-6 py-3 rounded-lg hover:bg-green-600 transition-colors font-medium text-sm w-full sm:w-auto"
+                    >
+                      💳 Naplati sto
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-12 h-full flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-slate-300 text-4xl sm:text-6xl mb-3 sm:mb-4">🪑</div>
+                  <h3 className="text-base sm:text-lg font-medium text-slate-700 mb-2">Izaberite sto</h3>
+                  <p className="text-slate-500 text-sm">Selektujte sto sa liste da biste videli račun</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right Sidebar - Menu or Revenue */}
+{/* Right Sidebar - Menu or Revenue */}
+<div className={`xl:col-span-1 ${activeView !== "menu" ? "hidden xl:block" : "xl:col-span-4"}`}>
+  {activeView === "tables" ? (
+    <Revenue
+      dnevnaZarada={dnevnaZarada}
+      onClearAll={obrisiSve}
+    />
+  ) : (
+    <div className="bg-white rounded-xl sm:rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-4">
+      {Object.keys(meni).length > 0 ? (
+        <Menu
+          onAddItem={dodajArtiklIzMenija}
+          meni={meni}
+        />
+      ) : (
+        <div className="text-center py-6 sm:py-8">
+          <div className="text-slate-300 text-3xl sm:text-4xl mb-2">📋</div>
+          <p className="text-slate-700 text-sm sm:text-base mb-2">Meni nije učitan</p>
+          <button
+            onClick={resetMenuToDefault}
+            className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors text-sm w-full sm:w-auto"
+          >
+            Učitaj podrazumevani meni
+          </button>
+        </div>
+      )}
+    </div>
+  )}
+</div>
+
+{/* Mobile Revenue - Always visible on mobile when in tables view */}
+<div className={`xl:hidden ${activeView === "tables" ? "block mt-4" : "hidden"}`}>
+  <Revenue
+    dnevnaZarada={dnevnaZarada}
+    onClearAll={obrisiSve}
+  />
+</div>
+        </div>
+      </main>
+
+      {/* Modals */}
       {modalOpen && selektovanSto && (
         <TableModal
           sto={selektovanSto}
@@ -238,7 +609,6 @@ export default function App() {
         />
       )}
 
-      {/* Menu Manager Modal */}
       {prikaziMenuManager && (
         <MenuManager
           meni={meni}
@@ -247,227 +617,6 @@ export default function App() {
           onReset={resetMenuToDefault}
         />
       )}
-
-      <div className="flex flex-col lg:flex-row gap-4">
-        {/* Left Column - Tables and Menu */}
-        <div className="flex-1">
-          <TableManager
-            stolovi={stolovi}
-            setStolovi={setStolovi}
-            racuni={racuni}
-            selektovanSto={selektovanSto}
-            setSelektovanSto={setSelektovanSto}
-            onOpenTable={otvoriModal}
-            onDeleteTable={obrisiSto}
-            showMenu={prikaziMeni}
-            onToggleMenu={() => setPrikaziMeni(!prikaziMeni)}
-            onOpenMenuManager={() => setPrikaziMenuManager(true)}
-          />
-          
-          {prikaziMeni && (
-            <div>
-              {Object.keys(meni).length > 0 ? (
-                <Menu
-                  onAddItem={dodajArtiklIzMenija}
-                  meni={meni}
-                />
-              ) : (
-                <div className="bg-white rounded-xl shadow p-4 text-center">
-                  <p className="text-red-500 mb-2">Meni nije učitan!</p>
-                  <button
-                    onClick={resetMenuToDefault}
-                    className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-                  >
-                    Učitaj podrazumevani meni
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Middle Column - Selected Table */}
-        <div className="flex-[2]">
-          {selektovanSto ? (
-            <div className="bg-white rounded-xl shadow p-4 h-full">
-              <h2 className="text-xl md:text-2xl font-bold mb-3 text-blue-700">{selektovanSto}</h2>
-
-              <div className="flex gap-2 mb-4 flex-col sm:flex-row">
-                <input
-                  type="text"
-                  placeholder="Naziv artikla"
-                  id="artiklInput"
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      const target = e.target;
-                      const cenaInput = target.nextElementSibling;
-                      const kolicinaInput = target.nextElementSibling?.nextElementSibling;
-                      if (target.value) {
-                        dodajArtikl(target.value, cenaInput?.value || "0", kolicinaInput?.value || "1");
-                        target.value = '';
-                        if (cenaInput) cenaInput.value = '';
-                        if (kolicinaInput) kolicinaInput.value = '1';
-                      }
-                    }
-                  }}
-                  className="border p-2 rounded flex-1 text-sm"
-                />
-                <input
-                  type="number"
-                  placeholder="Cena (RSD)"
-                  id="cenaInput"
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      const target = e.target;
-                      const artiklInput = target.previousElementSibling;
-                      const kolicinaInput = target.nextElementSibling;
-                      if (artiklInput && artiklInput.value) {
-                        dodajArtikl(artiklInput.value, target.value, kolicinaInput?.value || "1");
-                        artiklInput.value = '';
-                        target.value = '';
-                        if (kolicinaInput) kolicinaInput.value = '1';
-                      }
-                    }
-                  }}
-                  className="border p-2 rounded w-24 text-sm"
-                />
-                <input
-                  type="number"
-                  placeholder="Količina"
-                  min="1"
-                  defaultValue="1"
-                  className="border p-2 rounded w-20 text-sm"
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      const target = e.target;
-                      const artiklInput = target.previousElementSibling?.previousElementSibling;
-                      const cenaInput = target.previousElementSibling;
-                      if (artiklInput && artiklInput.value) {
-                        dodajArtikl(artiklInput.value, cenaInput?.value || "0", target.value);
-                        artiklInput.value = '';
-                        if (cenaInput) cenaInput.value = '';
-                        target.value = '1';
-                      }
-                    }
-                  }}
-                />
-                <button
-                  onClick={() => {
-                    const artiklInput = document.getElementById('artiklInput');
-                    const cenaInput = document.getElementById('cenaInput');
-                    const kolicinaInput = document.querySelector('input[placeholder="Količina"]');
-                    if (artiklInput && artiklInput.value) {
-                      dodajArtikl(artiklInput.value, cenaInput?.value || "0", kolicinaInput?.value || "1");
-                      artiklInput.value = '';
-                      if (cenaInput) cenaInput.value = '';
-                      if (kolicinaInput) kolicinaInput.value = '1';
-                    }
-                  }}
-                  className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm"
-                >
-                  Dodaj
-                </button>
-              </div>
-
-              <ul className="divide-y divide-gray-200 max-h-96 overflow-y-auto">
-                {(racuni[selektovanSto]?.artikli || []).map((a, i) => (
-                  <li
-                    key={i}
-                    className="flex justify-between items-center py-2 text-sm"
-                  >
-                    <span className="flex-1">{a.naziv}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="w-16 text-right">
-                        {a.cena} RSD
-                      </span>
-                      <div className="flex items-center border rounded">
-                        <button
-                          onClick={() => {
-                            const noviArtikli = [...racuni[selektovanSto].artikli];
-                            if (noviArtikli[i].kolicina > 1) {
-                              noviArtikli[i].kolicina -= 1;
-                              noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
-                              setRacuni({
-                                ...racuni,
-                                [selektovanSto]: { artikli: noviArtikli },
-                              });
-                            }
-                          }}
-                          className="px-2 py-1 text-gray-600 hover:bg-gray-100"
-                        >
-                          -
-                        </button>
-                        <span className="px-2 py-1 min-w-8 text-center">
-                          {a.kolicina || 1}
-                        </span>
-                        <button
-                          onClick={() => {
-                            const noviArtikli = [...racuni[selektovanSto].artikli];
-                            noviArtikli[i].kolicina = (noviArtikli[i].kolicina || 1) + 1;
-                            noviArtikli[i].ukupno = noviArtikli[i].kolicina * noviArtikli[i].cena;
-                            setRacuni({
-                              ...racuni,
-                              [selektovanSto]: { artikli: noviArtikli },
-                            });
-                          }}
-                          className="px-2 py-1 text-gray-600 hover:bg-gray-100"
-                        >
-                          +
-                        </button>
-                      </div>
-                      <span className="w-20 text-right font-semibold">
-                        {a.ukupno || a.cena} RSD
-                      </span>
-                      <button
-                        onClick={() => {
-                          const noviArtikli = racuni[selektovanSto].artikli.filter((_, index) => index !== i);
-                          setRacuni({
-                            ...racuni,
-                            [selektovanSto]: { artikli: noviArtikli },
-                          });
-                        }}
-                        className="text-red-500 hover:text-red-700 text-sm ml-2"
-                      >
-                        Obriši
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="mt-4 flex flex-col sm:flex-row justify-between items-center gap-2">
-                <div className="text-lg font-semibold">
-                  Ukupno: {(racuni[selektovanSto]?.artikli || []).reduce((s, a) => s + (a.ukupno || a.cena), 0)} RSD
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => otvoriModal(selektovanSto)}
-                    className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
-                  >
-                    Detaljan pregled
-                  </button>
-                  <button
-                    onClick={() => naplatiSto(selektovanSto)}
-                    className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
-                  >
-                    Naplati sto
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl shadow p-4 h-full flex items-center justify-center">
-              <p className="text-gray-500 text-center">Izaberi sto da vidiš račun.</p>
-            </div>
-          )}
-        </div>
-
-        {/* Right Column - Revenue */}
-        <Revenue
-          dnevnaZarada={dnevnaZarada}
-          onClearAll={obrisiSve}
-        />
-      </div>
     </div>
   );
 }
